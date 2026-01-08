@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capítulo 20 - O Filme Dela</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400&family=Courier+Prime&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --text: #e5e5e5;
+            --accent: #ff8c00; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Efeito de Grão de Película */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Grain.png');
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Projetor (Flicker) */
+        @keyframes flicker {
+            0% { opacity: 0.98; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.99; }
+            15% { opacity: 0.94; }
+            100% { opacity: 1; }
+        }
+        .flicker-active { animation: flicker 0.15s infinite; }
+
+        .film-border {
+            border: 15px solid #000;
+            min-height: 100vh;
+        }
+
+        header {
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .studio-name {
+            font-family: 'Courier Prime', monospace;
+            letter-spacing: 4px;
+            font-size: 0.7rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            text-transform: uppercase;
+            letter-spacing: 8px;
+        }
+
+        .chapter {
+            font-family: 'Courier Prime', monospace;
+            color: var(--accent);
+            letter-spacing: 3px;
+        }
+
+        /* Container do Scroll Infinito */
+        .gallery-container {
+            width: 100%;
+            overflow: hidden;
+            background: #050505;
+            padding: 80px 0;
+            position: relative;
+            border-top: 1px solid #1a1a1a;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        /* Gradientes laterais para suavizar a entrada/saída das fotos */
+        .gallery-container::before, .gallery-container::after {
+            content: "";
+            position: absolute;
+            top: 0; width: 20%; height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .gallery-container::before { left: 0; background: linear-gradient(to right, #050505, transparent); }
+        .gallery-container::after { right: 0; background: linear-gradient(to left, #050505, transparent); }
+
+        .film-strip {
+            display: flex;
+            width: max-content;
+            animation: scrollInfinito 40s linear infinite;
+        }
+
+        .film-strip:hover { animation-play-state: paused; }
+
+        @keyframes scrollInfinito {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .film-frame {
+            flex: 0 0 320px;
+            margin: 0 20px;
+            background: #111;
+            padding: 45px 15px;
+            position: relative;
+            border-left: 2px solid #222;
+            border-right: 2px solid #222;
+        }
+
+        /* Furos da fita de filme */
+        .film-frame::before, .film-frame::after {
+            content: "◼ ◼ ◼ ◼ ◼ ◼";
+            position: absolute;
+            left: 0; width: 100%;
+            color: #222;
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 18px;
+        }
+        .film-frame::before { top: 15px; }
+        .film-frame::after { bottom: 15px; }
+
+        .film-frame img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            filter: sepia(15%) contrast(1.1);
+            transition: 0.3s;
+        }
+
+        .date-stamp {
+            position: absolute;
+            bottom: 60px;
+            right: 25px;
+            color: var(--accent);
+            font-family: 'Courier Prime', monospace;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 0 0 8px rgba(255, 140, 0, 0.4);
+        }
+
+        .message-section {
+            max-width: 700px;
+            margin: 100px auto;
+            padding: 0 30px;
+            text-align: center;
+        }
+
+        .message-section p {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        .btn-projetor {
+            background: none;
+            border: 1px solid #444;
+            color: #666;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            margin-bottom: 50px;
+        }
+
+        .btn-projetor:hover { border-color: var(--accent); color: var(--accent); }
+
+        footer {
+            padding: 40px;
+            text-align: center;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.7rem;
+            color: #333;
+        }
+    </style>
+</head>
+<body class="flicker-active">
+
+    <div class="film-border">
+          <header>
+            <p class="studio-name">UMA PRODUÇÃO DE LIANDRESSA</p>
+            <p class="chapter">CAPÍTULO 20</p>
+            <h1 id="nome-dela">LIANDRESSA RIBEIRO AZEVEDO</h1>
+            <p>A história que completa duas décadas hoje.</p>
+            <button onclick="toggleFlicker()" class="btn-projetor">DESLIGAR PROJETOR</button>
+        </header>
+
+        <div class="gallery-container">
+            <div class="film-strip" id="filmTrack">
+                <div class="film-frame">
+                    <img src="https://res.cloudinary.com/dp2vztmd6/image/upload/v1767892386/Foto_de_Jos%C3%A9_Lianderson_2_sg8msz.jpg" alt="Momento 1">
+                    <div class="date-stamp"></div>
+                </div>
+                <div class="film-frame">
+                    <img src="https://res.cloudinary.com/dp2vztmd6/image/upload/v1767892386/IMG_20241108_172616_plnatk.jpg" alt="Momento 2">
+                    <div class="date-stamp"></div>
+                </div>
+                <div class="film-frame">
+                    <img src="https://res.cloudinary.com/dp2vztmd6/image/upload/v1767892385/IMG_20241013_154205_to3bm7.jpg" alt="Momento 3">
+                    <div class="date-stamp"></div>
+                </div>                
+                <div class="film-frame">
+                    <img src="https://res.cloudinary.com/dp2vztmd6/image/upload/v1767892385/Foto_de_Jos%C3%A9_Lianderson_1_pifimd.jpg" alt="Momento 4">
+                    <div class="date-stamp"></div>
+                </div>               
+                <div class="film-frame">
+                    <img src="https://res.cloudinary.com/dp2vztmd6/image/upload/v1767892385/IMG_20241018_164434_uef3au.jpg" alt="Momento 5">
+                    <div class="date-stamp"></div>
+                </div>               
+                <div class="film-frame">
+                    <img src="https://res.cloudinary.com/dp2vztmd6/image/upload/v1767892382/Foto_de_Jos%C3%A9_Lianderson_3_yjecyb.jpg" alt="Momento 6">
+                    <div class="date-stamp"></div>
+                </div>               
+                <div class="film-frame">
+                    <img src="https://res.cloudinary.com/dp2vztmd6/image/upload/v1767892382/Foto_de_Jos%C3%A9_Lianderson_v3jnrv.jpg" alt="Momento 7">
+                    <div class="date-stamp"></div>
+                </div>
+                
+                </div>
+        </div>
+
+         <section class="message-section">
+            <p>"A vida não é medida pelo número de respirações que damos, mas pelos momentos que nos tiram o fôlego."</p>
+            <br>
+            <p style="font-size: 1.2rem; font-family: 'Inter'; font-style: normal;">
+                Feliz 20 anos. Que este novo rolo de filme que começa hoje seja repleto de cores vibrantes, trilhas sonoras inesquecíveis e cenas de pura felicidade.
+            </p>
+        </section>
+
+        <footer>
+            © 2026 PROPRIEDADE EXCLUSIVA DE LIANDRESSA • TODOS OS DIREITOS RESERVADOS
+        </footer>
+    </div>
+
+    <script>
+        // Lógica do Scroll Infinito
+        const track = document.getElementById('filmTrack');
+        // Duplicamos o conteúdo para o loop ser contínuo
+        track.innerHTML += track.innerHTML;
+
+        // Lógica do Projetor
+        function toggleFlicker() {
+            document.body.classList.toggle('flicker-active');
+            const btn = document.querySelector('.btn-projetor');
+            btn.innerText = document.body.classList.contains('flicker-active') ? 'DESLIGAR PROJETOR' : 'LIGAR PROJETOR';
+        }
+    </script>
+</body>
+</html>
